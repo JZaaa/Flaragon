@@ -119,6 +119,8 @@ MySQL / Redis：由应用按各自连接配置访问本机实例
 
 Apache 加载 mod_proxy、mod_proxy_fcgi，并按站点生成处理器配置；使用 php-cgi 后端时显式考虑 ProxyFCGIBackendType GENERIC、脚本路径映射及 PATH_INFO，必须通过 Windows 实测。mod_proxy_fcgi 不负责启动后端进程，管理器负责启动、健康检查和回收。
 
+项目路径、项目域名及 PHP 目录入口的站点目录设置 `CGIPassAuth On`，使 PHP 可通过 `$_SERVER['HTTP_AUTHORIZATION']` 读取请求中的认证头，供应用处理 Bearer Token 或 HTTP 认证。项目 `.htaccess` 可覆盖此设置。普通请求头按 Apache 的 CGI 规则转换，`Content-Type` 和 `Content-Length` 分别使用 `CONTENT_TYPE` 和 `CONTENT_LENGTH`；保留 Apache 对 `Proxy` 请求头的过滤。
+
 每个 PHP 实例具有明确的 php.ini、附加 ini 扫描目录、扩展目录、临时目录、session 目录和日志。启动环境显式设置，避免继承机器上的 PHPRC、PHP_INI_SCAN_DIR 导致串配置。
 
 服务探测不能只检查监听端口：还需执行隔离的诊断请求确认 PHP_VERSION、加载的 ini 和实例标识。组件发现保留 PHP 程序返回的完整 PHP_VERSION，包括预发布或自定义构建后缀，不从文件夹名推断，也不截取为三段数字。HTTP 诊断严格比较完整版本，失败时显示预期与实际版本。探测入口限本机并使用临时随机标识，不向普通项目公开 phpinfo。

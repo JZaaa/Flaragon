@@ -47,7 +47,7 @@ pub fn navigation_with_packages(config: &Config, packages: &[Package]) -> String
 
 fn directory(path: &str, access: &str) -> String {
     format!(
-        "<Directory \"{path}\">\nOptions +Indexes +FollowSymLinks\nAllowOverride All\nRequire {access}\n</Directory>\n"
+        "<Directory \"{path}\">\nOptions +Indexes +FollowSymLinks\nAllowOverride All\nCGIPassAuth On\nRequire {access}\n</Directory>\n"
     )
 }
 fn handler(php: &str) -> String {
